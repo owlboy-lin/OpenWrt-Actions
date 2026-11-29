@@ -29,7 +29,7 @@ env:
   REPO_BRANCH: openwrt-25.12
   PLATFORM_FILE: configs/My-Target-X86-Actions-immortalwrt.txt
   CONFIG_FILE: configs/Packages-immortalwrt-25.12-mosdns.txt
-  SETTINGS_SH: scripts/BLLW-init-settings-test.sh
+  SETTINGS_SH: scripts/BLLW-init-settings.sh
   PACKAGES_SH: scripts/packages-immortalwrt25.12-mosdns-test.sh
   CLASH_CORE_SH: scripts/preset-clash-core-amd64.sh
   RUST_SH: scripts/rust-Imm-25.12.sh
