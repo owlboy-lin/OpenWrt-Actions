@@ -20,7 +20,7 @@ on:
     branches: [ filogic ]
 
 env:
-  SOURCE_URL: https://github.com/immortalwrt/immortalwrt.git
+  SOURCE_REPO: immortalwrt/immortalwrt
   SOURCE_BRANCH: filogic
   TARGET: mediatek/filogic
   DEVICE: bananapi_bpi-r4
@@ -34,7 +34,6 @@ jobs:
     strategy:
       fail-fast: false
     steps:
-
       - name: 安装依赖
         run: |
           sudo apt update
@@ -46,7 +45,7 @@ jobs:
       - name: 拉取源码
         uses: actions/checkout@v4
         with:
-          repository: ${{ env.SOURCE_URL }}
+          repository: ${{ env.SOURCE_REPO }}
           ref: ${{ env.SOURCE_BRANCH }}
           fetch-depth: 0
 
