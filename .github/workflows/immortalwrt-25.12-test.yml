@@ -65,8 +65,8 @@ jobs:
       env:
         DEBIAN_FRONTEND: noninteractive
       run: |
-        chmod +x $OPENWRT_NAME/*.sh
-        $GITHUB_WORKSPACE/$OPENWRT_NAME/system-Information.sh
+          chmod +x $SYS_INFO_SH
+          $GITHUB_WORKSPACE/$SYS_INFO_SH
 
     - name: Download firmware source code
       run: |
@@ -103,14 +103,15 @@ jobs:
 
     - name: Load feeds and community packages
       run: |
-        chmod +x $OPENWRT_NAME/*.sh
+        chmod +x $DIY_P1_SH
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P1_SH
 
     - name: Load config
       run: |
         [ -e "$CONFIG_FILE" ] && cat "$CONFIG_FILE" > openwrt/.config
-        chmod +x $OPENWRT_NAME/*.sh && cd openwrt
+        chmod +x $DIY_P2_SH
+        cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
 
     - name: Download the installation package
