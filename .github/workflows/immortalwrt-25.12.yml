@@ -12,7 +12,7 @@ permissions:
 env:
   REPO_URL: https://github.com/immortalwrt/immortalwrt
   REPO_BRANCH: openwrt-25.12
-  CONFIG_FILE: bpi-r4immortalwrt/mediatek/defconfig-25.12
+  CONFIG_FILE: bpi-r4/immortalwrt/mediatek/defconfig-25.12
   DIY_P1_SH: bpi-r4/immortalwrt/diy-part5.sh
   DIY_P2_SH: bpi-r4/immortalwrt/diy-part6.sh
   SYS_INFO_SH: bpi-r4/immortalwrt/system-Information.sh
