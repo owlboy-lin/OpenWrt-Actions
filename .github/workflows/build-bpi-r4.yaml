@@ -35,7 +35,7 @@ jobs:
       fail-fast: false
     steps:
       - name: 时区设置
-        run: timedatectl set-timezone ${{ env.TZ }}
+        run: timedatectl set-timezone "$TZ"
 
       - name: 安装依赖
         run: |
