@@ -52,10 +52,9 @@ rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2sock
 
 mkdir -p package/community
 pushd package/community
-# git clone --depth=1 -b dev https://github.com/fw876/helloworld
+git clone --depth=1 -b dev https://github.com/fw876/helloworld
 git clone --depth=1 -b main https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git
 git clone --depth=1 -b main https://github.com/Openwrt-Passwall/openwrt-passwall.git
-git clone --depth=1 -b main https://github.com/Openwrt-Passwall/openwrt-passwall2.git
 git clone --depth=1 -b master https://github.com/muink/luci-app-netspeedtest
 # git clone --depth=1 -b main https://github.com/sirpdboy/netspeedtest
 git clone --depth=1 https://github.com/nikkinikki-org/OpenWrt-nikki
@@ -63,8 +62,8 @@ git clone --depth=1 https://github.com/1522042029/luci-app-socat
 git clone --depth=1 https://github.com/jerrykuku/luci-theme-argon
 git clone --depth=1 https://github.com/jerrykuku/luci-app-argon-config
 # git clone --depth=1 https://github.com/DHDAXCW/dhdaxcw-app
-git clone --depth=1 https://github.com/sirpdboy/luci-app-poweroffdevice
-git clone --depth=1 https://github.com/sirpdboy/luci-app-partexp 
+# git clone --depth=1 https://github.com/sirpdboy/luci-app-poweroffdevice
+# git clone --depth=1 https://github.com/sirpdboy/luci-app-partexp 
 # git clone --depth=1 https://github.com/linkease/istore
 merge_package https://github.com/kenzok8/jell jell/adguardhome
 merge_package "-b master https://github.com/immortalwrt/packages" packages/net/samba4 ../../feeds/packages/net
