@@ -1,0 +1,118 @@
+name: Build ImmortalWrt 25.12 BPI-R4
+on:
+  workflow_dispatch:
+    inputs:
+      RELEASE_TYPE:
+        description: 固件版本标记
+        required: false
+        default: "25.12-stable"
+      CCACHE:
+        description: 开启ccache缓存（加速二次编译）
+        type: boolean
+        default: true
+      CLEAN:
+        description: 全量清理（dirclean）
+        type: boolean
+        default: false
+  schedule:
+    - cron: '0 4 * * *'
+  push:
+    branches: [ 25.12 ]
+
+env:
+  SOURCE_REPO: immortalwrt/immortalwrt
+  SOURCE_BRANCH: 25.12
+  TARGET: mediatek/filogic
+  DEVICE: bananapi_bpi-r4
+  CONFIG_FILE: configs/bpi-r4.config
+  DIY_SCRIPT: scripts/bpi-r4-diy.sh
+  TZ: Asia/Shanghai
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+    steps:
+      - name: 安装依赖
+        run: |
+          sudo apt update
+          sudo apt install -y build-essential clang flex bison g++ gawk \
+          gcc-multilib g++-multilib gettext git libncurses5-dev libssl-dev \
+          python3 python3-pip python3-setuptools python3-dev rsync unzip \
+          zlib1g-dev ccache file wget curl
+
+      - name: 拉取源码 ImmortalWrt 25.12
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ env.SOURCE_BRANCH }}
+          fetch-depth: 0
+
+      - name: 缓存 ccache
+        if: ${{ github.event.inputs.CCACHE == 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ${{ runner.os }}-ccache-${{ env.TARGET }}-25.12
+          restore-keys: |
+            ${{ runner.os }}-ccache-${{ env.TARGET }}-25.12
+
+      - name: 缓存编译目录
+        if: ${{ github.event.inputs.CCACHE == 'true' }}
+        uses: actions/cache@v4
+        with:
+          path: |
+            staging_dir
+            build_dir
+            dl
+          key: ${{ runner.os }}-openwrt-25.12-${{ env.TARGET }}-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-openwrt-25.12-${{ env.TARGET }}-
+
+      - name: 自定义预处理脚本（补丁、feeds替换）
+        run: |
+          chmod +x ${{ env.DIY_SCRIPT }}
+          ${{ env.DIY_SCRIPT }}
+        continue-on-error: true
+
+      - name: 导入配置
+        run: |
+          cp ${{ env.CONFIG_FILE }} .config
+          make defconfig
+
+      - name: DIRCLEAN 全清理
+        if: ${{ github.event.inputs.CLEAN == 'true' }}
+        run: make dirclean
+
+      - name: 下载源码包
+        run: make download -j$(nproc)
+
+      - name: 开始编译
+        run: |
+          export CCACHE_DIR=~/.ccache
+          export CCACHE_MAXSIZE=10G
+          make -j$(nproc)
+
+      - name: 收集固件
+        run: |
+          mkdir -p ./firmware
+          cp -rf bin/targets/${{ env.TARGET }}/* ./firmware/
+          ls -lh ./firmware/
+
+      - name: 上传固件 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BPI-R4-ImmortalWrt-25.12-${{ github.sha }}
+          path: ./firmware/
+          retention-days: 30
+
+      - name: 自动发布 Release（手动触发才执行）
+        if: github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: BPI-R4 ImmortalWrt 25.12 ${{ github.sha }}
+          files: ./firmware/*
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
