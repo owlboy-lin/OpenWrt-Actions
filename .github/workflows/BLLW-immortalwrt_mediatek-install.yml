@@ -118,10 +118,10 @@ jobs:
           cd openwrt
           make defconfig
           # 【可选】如果你不需要强制校验 rpcd-mod-router-status，注释下面这一段
-          # grep -qx 'CONFIG_PACKAGE_rpcd-mod-router-status=y' .config || {
-          #   echo 'Independent router status package is missing from the resolved firmware configuration' >&2
-          #   exit 1
-          # }
+          grep -qx 'CONFIG_PACKAGE_rpcd-mod-router-status=y' .config || {
+            echo 'Independent router status package is missing from the resolved firmware configuration' >&2
+            exit 1
+          }
           cat .config
           make download -j$(nproc) 2>&1
           find dl -size -1024c -exec ls -l {} \;
