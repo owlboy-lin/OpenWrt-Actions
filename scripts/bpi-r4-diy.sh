@@ -9,7 +9,7 @@ sed -i 's#downloads.immortalwrt.org#mirrors.tuna.tsinghua.edu.cn/immortalwrt#g' 
 
 # ===================== 追加第三方apk插件源（passwall / passwall2 / mosdns / adguardhome） =====================
 # rage-ac passwall2 apk feed（支持25.12 apk）
-echo "src-git passwall2 https://github.com/rage-ac/openwrt-passwall2.git;25.12" >> feeds.conf.default
+echo "src-git passwall2 https://github.com/rage-ac/openwrt-passwall2.git;25.12" >> feeds.conf.default-ac/openwrt-passwall2.git;25.12" >> feeds.conf.default
 # passwall 一代适配apk分支
 echo "src-git passwall https://github.com/rage-ac/openwrt-passwall.git;25.12" >> feeds.conf.default
 # mosdns
