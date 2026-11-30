@@ -34,6 +34,18 @@ jobs:
     strategy:
       fail-fast: false
     steps:
+      # 第一步：拉取【你自己的仓库】，拿到 configs 和 scripts
+      - name: 拉取自己仓库配置文件
+        uses: actions/checkout@v4
+        with:
+          path: my-config
+
+      - name: 保存配置到临时目录
+        run: |
+          mkdir -p ~/tmpcfg
+          cp -r my-config/configs ~/tmpcfg/
+          cp -r my-config/scripts ~/tmpcfg/
+
       - name: 安装依赖
         run: |
           sudo apt update
@@ -42,12 +54,20 @@ jobs:
           python3 python3-pip python3-setuptools python3-dev rsync unzip \
           zlib1g-dev ccache file wget curl
 
+      # 第二步：拉取 ImmortalWrt 源码
       - name: 拉取源码 ImmortalWrt 25.12
         uses: actions/checkout@v4
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ env.SOURCE_BRANCH }}
           fetch-depth: 0
+
+      # 把配置、脚本复制进源码目录
+      - name: 复制配置与脚本
+        run: |
+          cp -r ~/tmpcfg/configs ./
+          cp -r ~/tmpcfg/scripts ./
+          ls -lh configs/ scripts/
 
       - name: 缓存 ccache
         if: ${{ github.event.inputs.CCACHE == 'true' }}
