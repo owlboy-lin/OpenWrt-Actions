@@ -1,4 +1,4 @@
-name: Build ImmortalWrt Filogic BPI-R4
+name: Build ImmortalWrt Master BPI-R4
 on:
   workflow_dispatch:
     inputs:
@@ -17,11 +17,11 @@ on:
   schedule:
     - cron: '0 4 * * *'
   push:
-    branches: [ filogic ]
+    branches: [ master ]
 
 env:
   SOURCE_REPO: immortalwrt/immortalwrt
-  SOURCE_BRANCH: filogic
+  SOURCE_BRANCH: master
   TARGET: mediatek/filogic
   DEVICE: bananapi_bpi-r4
   CONFIG_FILE: configs/bpi-r4.config
