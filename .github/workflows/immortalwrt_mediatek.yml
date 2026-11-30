@@ -12,11 +12,11 @@ permissions:
 env:
   REPO_URL: https://github.com/immortalwrt/immortalwrt
   REPO_BRANCH: openwrt-24.10
-  CONFIG_FILE: immortalwrt/mediatek/defconfig
-  DIY_P1_SH: immortalwrt/diy-part1.sh
-  DIY_P2_SH: immortalwrt/diy-part2.sh
+  CONFIG_FILE: bpi-r4/immortalwrt/mediatek/defconfig
+  DIY_P1_SH: bpi-r4/immortalwrt/diy-part1.sh
+  DIY_P2_SH: bpi-r4/immortalwrt/diy-part2.sh
   UPLOAD_FIRMWARE: true
-  UPLOAD_RELEASE: true
+  UPLOAD_RELEASE: false
   TZ: Asia/Shanghai
   OPENWRT_NAME: immortalwrt
   OPENWRT_DEVICE: mediatek
@@ -256,13 +256,13 @@ jobs:
         tag_name: ${{ steps.tag.outputs.release_tag }}
         body_path: release.txt
 
-    - name: 删除旧的Releases
-      if: steps.tag.outputs.status == 'success' && !cancelled()
-      uses: MedyMa/delete-older-releases@v0.3.4
+    # - name: 删除旧的Releases
+    #   if: steps.tag.outputs.status == 'success' && !cancelled()
+    #   uses: MedyMa/delete-older-releases@v0.3.4
 
-      with:
-        keep_latest: 3
-        delete_tags: true
-        delete_tag_pattern: '^.*-immortalwrt_openwrt-24\.10$'
-      env:
-        GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+    #   with:
+    #     keep_latest: 3
+    #     delete_tags: true
+    #     delete_tag_pattern: '^.*-immortalwrt_openwrt-24\.10$'
+    #   env:
+    #     GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
