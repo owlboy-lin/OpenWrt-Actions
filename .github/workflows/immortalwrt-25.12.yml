@@ -12,9 +12,10 @@ permissions:
 env:
   REPO_URL: https://github.com/immortalwrt/immortalwrt
   REPO_BRANCH: openwrt-25.12
-  CONFIG_FILE: immortalwrt/mediatek/defconfig-25.12
-  DIY_P1_SH: immortalwrt/diy-part5.sh
-  DIY_P2_SH: immortalwrt/diy-part6.sh
+  CONFIG_FILE: bpi-r4/immortalwrt/mediatek/defconfig-25.12
+  DIY_P1_SH: bpi-r4/immortalwrt/diy-part5.sh
+  DIY_P2_SH: bpi-r4/immortalwrt/diy-part6.sh
+  SYS_INFO_SH: bpi-r4/immortalwrt/system-Information.sh
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: true
   TZ: Asia/Shanghai
@@ -97,14 +98,15 @@ jobs:
 
     - name: Load feeds and community packages
       run: |
-        chmod +x $OPENWRT_NAME/*.sh
+        chmod +x $DIY_P1_SH
         cd openwrt
         $GITHUB_WORKSPACE/$DIY_P1_SH
 
     - name: Load config
       run: |
         [ -e "$CONFIG_FILE" ] && cat "$CONFIG_FILE" > openwrt/.config
-        chmod +x $OPENWRT_NAME/*.sh && cd openwrt
+        chmod +x $DIY_P2_SH
+        cd openwrt
         $GITHUB_WORKSPACE/$DIY_P2_SH
 
     - name: Download the installation package

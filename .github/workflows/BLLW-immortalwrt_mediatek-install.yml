@@ -14,13 +14,16 @@ env:
   REPO_BRANCH: openwrt-24.10
   Firmware_Name: BLLW-immortalwrt_mediatek_bpi-r4-install
   CONFIG_FILE: bpi-r4/immortalwrt/mediatek/defconfig-install.txt
-  DIY_P1_SH: bpi-r4/immortalwrt/diy-part1-test.sh
+  DIY_P1_SH: bpi-r4/immortalwrt/install.sh
   DIY_P2_SH: bpi-r4/immortalwrt/diy-part2-1.sh
   SYS_INFO_SH: bpi-r4/immortalwrt/system-Information.sh
   OPENWRT_NAME: immortalwrt
   OPENWRT_DEVICE: mediatek
   TARGET_SUB: filogic
+  UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
+  UPLOAD_BUILDINFO: true
+  UPLOAD_PACKAGE: true
   UPLOAD_RELEASE: true
   TZ: Asia/Shanghai
 
@@ -115,10 +118,10 @@ jobs:
           cd openwrt
           make defconfig
           # 【可选】如果你不需要强制校验 rpcd-mod-router-status，注释下面这一段
-          # grep -qx 'CONFIG_PACKAGE_rpcd-mod-router-status=y' .config || {
-          #   echo 'Independent router status package is missing from the resolved firmware configuration' >&2
-          #   exit 1
-          # }
+          grep -qx 'CONFIG_PACKAGE_rpcd-mod-router-status=y' .config || {
+            echo 'Independent router status package is missing from the resolved firmware configuration' >&2
+            exit 1
+          }
           cat .config
           make download -j$(nproc) 2>&1
           find dl -size -1024c -exec ls -l {} \;
@@ -229,12 +232,12 @@ jobs:
           cd openwrt/bin/targets/mediatek/${{ env.TARGET_SUB }}
           # 不再删除 mt798*！BPI-R4 固件就是 mt7988
           # rm -rf packages *.config *.buildinfo *.json sha256sums
-          for f in *; do
-            # 跳过目录，只处理文件
-            if [ -f "$f" ]; then
-              mv -n "$f" "${{ env.Firmware_Name }}_${{ env.date1 }}_$f"
-            fi
-          done
+          # for f in *; do
+          #   # 跳过目录，只处理文件
+          #   if [ -f "$f" ]; then
+          #     mv -n "$f" "${{ env.Firmware_Name }}_${{ env.date1 }}_$f"
+          #   fi
+          # done
           echo "FIRMWARE=$PWD" >> $GITHUB_ENV
           echo "status=success" >> $GITHUB_OUTPUT
 
@@ -242,7 +245,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.1
         if: steps.organize.outputs.status == 'success' && !cancelled()
         with:
-          name: ${{ env.Firmware_Name }}_${{ env.date1 }}_${{ env.OPENWRT_NAME }}_${{ env.OPENWRT_DEVICE }}_${{ env.REPO_BRANCH }}
+          name: ${{ env.date1 }}_${{ env.FIRMWARE_NAME }}_${{ env.OPENWRT_NAME }}_${{ env.OPENWRT_DEVICE }}_${{ env.REPO_BRANCH }}
           path: ${{ env.FIRMWARE }}
 
       # - name: Generate release tags
