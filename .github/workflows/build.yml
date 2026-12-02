@@ -271,7 +271,7 @@ jobs:
       - name: 上传固件目录
         uses: actions/upload-artifact@v7.0.1
         with:
-          name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_NAME }}_firmware_${{ env.FILE_DATE }}
+          name: ${{ inputs.platform }}-${{ inputs.branch }}-"$TZ"
           path: ${{ env.FIRMWARE }}
 
       - name: 发布 Release
