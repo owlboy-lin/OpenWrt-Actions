@@ -51,7 +51,7 @@ jobs:
 
     steps:
     - name: 检查代码
-      uses: actions/checkout@main
+      uses: actions/checkout@v7.0.1
 
     - name: 检测 /dev/sda1 分区是否存在（Overlay部分）
       id: overlay
@@ -120,7 +120,7 @@ jobs:
 
     - name: 检查缓存
       id: check-cache
-      uses: actions/cache@main
+      uses: actions/cache@v6.1.0
       with:
         key: x86-${{env.REPO_BRANCH}}-${{env.WRT_HASH}}
         restore-keys: x86-${{env.REPO_BRANCH}}
@@ -202,7 +202,7 @@ jobs:
       run: df -hT
 
     - name: 上传 bin 目录
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v7.0.2
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
       with:
         name: OpenWrt_bin${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
@@ -222,7 +222,7 @@ jobs:
         echo "status=success" >> $GITHUB_OUTPUT
 
     - name: 上传固件目录
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v7.0.2
       if: env.UPLOAD_FIRMWARE == 'true' && steps.organize.outputs.status == 'success' && !cancelled()
       with:
         name: OpenWrt_firmware${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}

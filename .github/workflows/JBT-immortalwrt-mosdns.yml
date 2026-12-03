@@ -51,7 +51,7 @@ jobs:
 
     steps:
     - name: 检查代码
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7.0.1
 
     - name: 初始化环境
       env:
@@ -98,7 +98,7 @@ jobs:
 
     - name: 加载编译缓存 ccache/toolchain
       id: check-cache
-      uses: actions/cache@v3
+      uses: actions/cache@v6.1.0
       with:
         key: x86-${{env.Firmware_Name}}-${{env.REPO_BRANCH}}-${{env.WRT_HASH}}
         restore-keys: x86-${{env.Firmware_Name}}-${{env.REPO_BRANCH}}
@@ -179,7 +179,7 @@ jobs:
       run: df -hT
 
     - name: 上传完整bin目录
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v7.0.2
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
       with:
         name: OpenWrt_bin${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
@@ -208,7 +208,7 @@ jobs:
 
 
     - name: 上传固件artifact
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v7.0.2
       if: env.UPLOAD_FIRMWARE == 'true' && steps.organize.outputs.status == 'success' && !cancelled()
       with:
         name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_NAME }}_firmware_${{ env.FILE_DATE }}
@@ -217,14 +217,14 @@ jobs:
 
     - name: 上传编译信息
       if: steps.organize.outputs.status == 'success' && env.UPLOAD_BUILDINFO == 'true' && !cancelled()
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_buildinfo${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
         path: openwrt/artifact/buildinfo/
 
     - name: 上传ipk插件包
       if: steps.organize.outputs.status == 'success' && env.UPLOAD_PACKAGE == 'true' && !cancelled()
-      uses: actions/upload-artifact@main
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_package${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
         path: openwrt/artifact/package/

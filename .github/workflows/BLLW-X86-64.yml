@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   build:
-    uses: ./.github/workflows/build.yml
+    uses: ./.github/workflows/BLLW-build.yml
     with:
       platform: BLLW-X86-64
       branch: openwrt-25.12

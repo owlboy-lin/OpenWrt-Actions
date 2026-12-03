@@ -43,7 +43,7 @@ jobs:
           zlib1g-dev ccache file wget curl
 
       - name: 拉取源码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
         with:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ env.SOURCE_BRANCH }}
@@ -51,7 +51,7 @@ jobs:
 
       - name: 缓存ccache
         if: ${{ github.event.inputs.CCACHE == 'true' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.ccache
           key: ${{ runner.os }}-ccache-${{ env.TARGET }}
@@ -60,7 +60,7 @@ jobs:
 
       - name: 缓存编译目录
         if: ${{ github.event.inputs.CCACHE == 'true' }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6.1.0
         with:
           path: |
             staging_dir
@@ -101,7 +101,7 @@ jobs:
           ls -lh ./firmware/
 
       - name: 上传固件 Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: BPI-R4-ImmortalWrt-${{ github.event.inputs.RELEASE_TYPE }}-${{ github.sha }}
           path: ./firmware/
@@ -109,7 +109,7 @@ jobs:
 
       - name: 发布 Release（可选）
         if: github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3.0.5
         with:
           name: BPI-R4 ${{ github.event.inputs.RELEASE_TYPE }} ${{ github.sha }}
           files: ./firmware/*
