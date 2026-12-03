@@ -45,7 +45,7 @@ jobs:
           remove-codeql: 'true'
 
       - name: Check out the project branch
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
 
       - name: Initialize the compilation environment
         run: |
@@ -87,7 +87,7 @@ jobs:
 
       - name: Restore ccache
         id: ccache-restore
-        uses: actions/cache/restore@v5.0.5
+        uses: actions/cache/restore@v6.1.0
         with:
           path: openwrt/.ccache
           key: ccache-${{ env.FIRMWARE_NAME }}-${{ env.OPENWRT_NAME }}-${{ env.OPENWRT_DEVICE }}-${{ env.REPO_BRANCH }}-${{ steps.cache-key.outputs.ccache_period }}
@@ -141,7 +141,7 @@ jobs:
 
       - name: Save ccache
         if: steps.compile.outputs.status == 'success'
-        uses: actions/cache/save@v5.0.5
+        uses: actions/cache/save@v6.1.0
         with:
           path: openwrt/.ccache
           key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
@@ -149,7 +149,7 @@ jobs:
       - name: Prune old caches
         if: steps.compile.outputs.status == 'success' && !cancelled()
         continue-on-error: true
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9.0.0
         env:
           CCACHE_PREFIX: ccache-${{ env.FIRMWARE_NAME }}-${{ env.OPENWRT_NAME }}-${{ env.OPENWRT_DEVICE }}-${{ env.REPO_BRANCH }}-
           TOOLCHAIN_PREFIX: ${{ env.FIRMWARE_NAME }}-${{ env.OPENWRT_NAME }}-${{ env.OPENWRT_DEVICE }}-${{ env.REPO_BRANCH }}-cache-openwrt-
@@ -191,7 +191,7 @@ jobs:
       - name: 清理旧的CI运行记录
         if: ${{ !cancelled() }}
         continue-on-error: true
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9.0.0
         env:
           KEEP_RUNS: '15'
         with:
@@ -242,7 +242,7 @@ jobs:
           echo "status=success" >> $GITHUB_OUTPUT
 
       - name: Upload the firmware to github artifact
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@V7.0.2
         if: steps.organize.outputs.status == 'success' && !cancelled()
         with:
           name: ${{ env.date1 }}_${{ env.FIRMWARE_NAME }}_${{ env.OPENWRT_NAME }}_${{ env.OPENWRT_DEVICE }}_${{ env.REPO_BRANCH }}
@@ -268,12 +268,12 @@ jobs:
       #     tag_name: ${{ steps.tag.outputs.release_tag }}
       #     body_path: release.txt
 
-      - name: 删除旧的Releases
-        if: steps.tag.outputs.status == 'success' && !cancelled()
-        uses: MedyMa/delete-older-releases@v0.3.4
-        with:
-          keep_latest: 3
-          delete_tags: true
-          delete_tag_pattern: '^\d{4}\.\d{2}\.\d{2}-immortalwrt_openwrt-24\.10$'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # - name: 删除旧的Releases
+      #   if: steps.tag.outputs.status == 'success' && !cancelled()
+      #   uses: MedyMa/delete-older-releases@v0.3.4
+      #   with:
+      #     keep_latest: 3
+      #     delete_tags: true
+      #     delete_tag_pattern: '^\d{4}\.\d{2}\.\d{2}-immortalwrt_openwrt-24\.10$'
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
