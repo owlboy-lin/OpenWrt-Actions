@@ -47,7 +47,7 @@ jobs:
 
     steps:
       - name: 检出仓库
-        uses: actions/checkout@v6.0.2
+        uses: actions/checkout@v7.0.1
 
       - name: 初始化编译环境 & 清理磁盘
         env:
@@ -78,7 +78,7 @@ jobs:
 
       - name: 缓存 toolchain & ccache
         id: check-cache
-        uses: actions/cache@v5.0.5
+        uses: actions/cache@v6.1.0
         with:
           key: x86-${{env.REPO_BRANCH}}-${{env.WRT_HASH}}
           restore-keys: |
@@ -154,7 +154,7 @@ jobs:
         run: df -hT
 
       - name: 上传bin完整目录
-        uses: actions/upload-artifact@v7.0.1
+        uses: actions/upload-artifact@V7.0.2
         if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
         with:
           name: OpenWrt_bin_X86_${{ env.REPO_BRANCH }}_${{ github.sha }}
@@ -183,7 +183,7 @@ jobs:
 
 
       - name: 上传固件目录
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@V7.0.2
         if: env.UPLOAD_FIRMWARE == 'true' && steps.organize.outputs.status == 'success' && !cancelled()
         with:
           name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_NAME }}_firmware_${{ env.FILE_DATE }}
@@ -192,14 +192,14 @@ jobs:
 
       - name: 上传配置文件
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_BUILDINFO == 'true' && !cancelled()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@V7.0.2
         with:
           name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_buildinfo${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
           path: openwrt/artifact/buildinfo/
 
       - name: 上传插件
         if: steps.organize.outputs.status == 'success' && env.UPLOAD_PACKAGE == 'true' && !cancelled()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@V7.0.2
         with:
           name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_package${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
           path: openwrt/artifact/package/
@@ -227,12 +227,12 @@ jobs:
       #     files: ${{ env.FIRMWARE }}/*
 
       # 可选：自动保留最近3个release，旧的删除（需要单独RELEASES_TOKEN，repo权限）
-      - name: 删除旧Release
-        if: steps.tag.outputs.status == 'success' && !cancelled()
-        uses: MedyMa/delete-older-releases@v0.3.4
-        with:
-          keep_latest: 3
-          delete_tags: true
-          delete_tag_pattern: '^.*-25\.12_X86-64$'
-        env:
-          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+      # - name: 删除旧Release
+      #   if: steps.tag.outputs.status == 'success' && !cancelled()
+      #   uses: MedyMa/delete-older-releases@v0.3.4
+      #   with:
+      #     keep_latest: 3
+      #     delete_tags: true
+      #     delete_tag_pattern: '^.*-25\.12_X86-64$'
+      #   env:
+      #     GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}

@@ -97,8 +97,8 @@ merge_package "-b main https://github.com/linkease/ddnsto-openwrt-package" ddnst
 merge_package "-b main https://github.com/linkease/ddnsto-openwrt-package" ddnsto-openwrt-package/luci-app-ddnsto
 popd
 
-sh "$GITHUB_WORKSPACE/scripts/fix-tuic-source.sh" || exit 1
-sh "$GITHUB_WORKSPACE/scripts/fix-helloworld-hashes.sh" || exit 1
+sh "$GITHUB_WORKSPACE/bpi-r4/scripts/fix-tuic-source.sh" || exit 1
+sh "$GITHUB_WORKSPACE/bpi-r4/scripts/fix-helloworld-hashes.sh" || exit 1
 
 _go_values="feeds/packages/lang/golang/golang-values.mk"
 _go_feed_default="$(sed -n 's/^GO_DEFAULT_VERSION:=[[:space:]]*//p' "$_go_values" 2>/dev/null)"
@@ -145,10 +145,10 @@ fi
 
 rm -rf feeds/packages/net/onionshare-cli
 
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1004-luci-package-manager-apk-upload-untrusted-master.patch" || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1004-luci-package-manager-apk-upload-untrusted-master.patch" || exit 1
 
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1008-luci-package-manager-success-log.patch" || exit 1
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1009-luci-package-manager-install-local-apk.patch" || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1008-luci-package-manager-success-log.patch" || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1009-luci-package-manager-install-local-apk.patch" || exit 1
 
 if grep -q 'mkdir $(PKG_BUILD_DIR)/bin' feeds/packages/net/vpnc/Makefile 2>/dev/null; then
     sed -i '/mkdir $(PKG_BUILD_DIR)\/bin/s/mkdir /mkdir -p /' feeds/packages/net/vpnc/Makefile
@@ -166,7 +166,7 @@ for f in \
 done
 
 rm -f package/base-files/files/etc/uci-defaults/99-apk-untrusted
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1005-base-files-apk-manager-fixes-master.patch" || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1005-base-files-apk-manager-fixes-master.patch" || exit 1
 
 if [ ! -f package/libs/mbedtls/Makefile ]; then
   echo "WARNING: package/libs/mbedtls/Makefile not found" >&2
@@ -198,14 +198,14 @@ patch_makefile_dep \
     'CONFIG_BOOTDELAY=30' \
     'CONFIG_BOOTDELAY=10'
 
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1005-luci-dockerman-docker-menu.patch" || exit 1
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1006-luci-argon-docker-menu-layout.patch" || exit 1
-sh "$GITHUB_WORKSPACE/scripts/build-argon-styles.sh" package/community/luci-theme-argon || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1005-luci-dockerman-docker-menu.patch" || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1006-luci-argon-docker-menu-layout.patch" || exit 1
+sh "$GITHUB_WORKSPACE/bpi-r4/scripts/build-argon-styles.sh" package/community/luci-theme-argon || exit 1
 
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/patches/filogic/25.12/1007-luci-dhcpv4-hide-empty-identifiers.patch" || exit 1
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" "$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12/1007-luci-dhcpv4-hide-empty-identifiers.patch" || exit 1
 
-patch_dir="$GITHUB_WORKSPACE/patches/filogic/25.12"
-bash "$GITHUB_WORKSPACE/scripts/apply-patches.sh" \
+patch_dir="$GITHUB_WORKSPACE/bpi-r4/patches/filogic/25.12"
+bash "$GITHUB_WORKSPACE/bpi-r4/scripts/apply-patches.sh" \
     "$patch_dir/1000-luci-rpcd-getWifiStationHints-master.patch" \
     "$patch_dir/1000-luci-status-60wifi-master.patch" \
     "$patch_dir/1001-luci-wireless-combined-master.patch"
