@@ -60,7 +60,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: 检查代码
-        uses: actions/checkout@main
+        uses: actions/checkout@v7.0.1
 
       - name: 初始化环境
         env:
@@ -105,7 +105,7 @@ jobs:
 
       - name: 检查缓存
         id: check-cache
-        uses: actions/cache@main
+        uses: actions/cache@v6.1.0
         with:
           key: x86-${{env.Firmware_Name}}-${{env.REPO_BRANCH}}-${{env.WRT_HASH}}
           restore-keys: x86-${{env.Firmware_Name}}-${{env.REPO_BRANCH}}
@@ -205,7 +205,7 @@ jobs:
     
       
       - name: Upload config
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: ${{ env.Firmware_Name }}_${{ env.FILE_DATE }}
           path: openwrt/artifact/buildinfo/
@@ -226,11 +226,11 @@ jobs:
   #        echo "status=success" >> $GITHUB_OUTPUT
 
 
-      - name: 删除运行记录
-        uses: Mattraks/delete-workflow-runs@v2
-        with:
-          retain_days: 3     #保留最后多少记录不删除
-          keep_minimum_runs: 0
+      # - name: 删除运行记录
+      #   uses: Mattraks/delete-workflow-runs@v2.0.1
+      #   with:
+      #     retain_days: 3     #保留最后多少记录不删除
+      #     keep_minimum_runs: 0
 
   #    - name: Remove old Releases
   #      uses: dev-drprasad/delete-older-releases@v0.1.0
