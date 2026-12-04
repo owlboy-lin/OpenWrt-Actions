@@ -29,7 +29,7 @@ env:
   # 修改 REPO_BRANCH 来达到更改编译版本
   Firmware_Name: BLLW-immortalwrt-25.12-mosdns
   PLATFORM_FILE: configs/My-Target-X86-Actions-immortalwrt.txt
-  CONFIG_FILE: configs/Packages-immortalwrt-25.12-mosdns.txt
+  CONFIG_FILE: configs/Packages-immortalwrt-25.12-mosdns-test.txt
   SETTINGS_SH: scripts/BLLW-init-settings.sh
   PACKAGES_SH: scripts/packages-immortalwrt-mosdns.sh
   CLASH_CORE_SH: scripts/preset-clash-core-amd64.sh
@@ -174,7 +174,7 @@ jobs:
       run: df -hT
 
     - name: 上传 bin 目录
-      uses: actions/upload-artifact@V7.0.2
+      uses: actions/upload-artifact@v7.0.2
       if: steps.compile.outputs.status == 'success' && env.UPLOAD_BIN_DIR == 'true'
       with:
         name: OpenWrt_bin${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
