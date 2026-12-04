@@ -31,7 +31,7 @@ clone https://github.com/eamonxg/luci-theme-aurora.git luci-theme-aurora -b mast
 # clone https://github.com/gaobin89/luci-app-timecontrol.git luci-app-timecontrol -b js
 
 # homeproxy（immortalwrt 版本，规则文件由 scripts/homeproxy.sh 在后面补）
-clone https://github.com/immortalwrt/homeproxy.git homeproxy -b master
+# clone https://github.com/immortalwrt/homeproxy.git homeproxy -b master
 
 # lucky
 # clone https://github.com/gdy666/luci-app-lucky.git luci-app-lucky -b main
