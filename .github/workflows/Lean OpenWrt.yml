@@ -96,7 +96,7 @@ jobs:
         cd openwrt
         make defconfig
         cat .config
-        make download -j8
+        make download -j8 V=10
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
              
