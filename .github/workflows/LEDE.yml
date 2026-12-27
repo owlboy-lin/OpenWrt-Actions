@@ -189,21 +189,43 @@ jobs:
       id: organize
       if: steps.compile.outputs.status == 'success' && !cancelled()
       run: |
+        set -euo pipefail
         cd openwrt
-        mkdir -p ./artifact/firmware
-        mkdir -p ./artifact/package
-        mkdir -p ./artifact/buildinfo
-        rm -rf $(find ./bin/targets/ -type d -name "packages")
-        cp -rf $(find ./bin/targets/ -type f) ./artifact/firmware/
-        cp -rf $(find ./bin/packages/ -type f -name "*.ipk") ./artifact/package/
-        cp -rf $(find ./bin/targets/ -type f -name "*.buildinfo" -o -name "*.manifest") ./artifact/buildinfo/
-        cp -rf ./.config ./artifact/buildinfo/${{ env.Firmware_Name }}.info
-        cp -rf ./.config ./artifact/firmware/${{ env.Firmware_Name }}.info
-        cp -rf ./feeds.conf.default ./artifact/buildinfo/
-        cd artifact/firmware/
-        rename "s/openwrt/${{ env.Firmware_Name }}${{ env.FILE_DATE }}/" *
+
+        # 建立输出目录
+        mkdir -p ./artifact/firmware ./artifact/package ./artifact/buildinfo
+
+        # 删除 targets 下的 packages 子目录
+        find ./bin/targets -type d -name "packages" -exec rm -rf {} +
+
+        # 复制固件文件（targets 下所有文件）
+        find ./bin/targets -type f -exec cp {} ./artifact/firmware/ \;
+        # 复制 ipk 包
+        find ./bin/packages -type f -name "*.ipk" -exec cp {} ./artifact/package/ \;
+        # 复制 buildinfo / manifest
+        find ./bin/targets -type f \( -name "*.buildinfo" -o -name "*.manifest" \) -exec cp {} ./artifact/buildinfo/ \;
+
+        # 复制配置文件
+        cp .config ./artifact/buildinfo/${{ env.Firmware_Name }}.info
+        cp .config ./artifact/firmware/${{ env.Firmware_Name }}.info
+        cp feeds.conf.default ./artifact/buildinfo/
+
+        cd ./artifact/firmware
+
+        # 原生 bash 重命名，替代 perl rename，避免依赖缺失
+        for f in *; do
+          if [[ -f "$f" ]]; then
+            new_name="${f//openwrt/${{ env.Firmware_Name }}${{ env.FILE_DATE }}}"
+            [[ "$f" != "$new_name" ]] && mv -v "$f" "$new_name"
+          fi
+        done
+
+        # 生成 sha256 校验和
+        sha256sum * > sha256sums.txt
+
         echo "FIRMWARE=$PWD" >> $GITHUB_ENV
         echo "status=success" >> $GITHUB_OUTPUT
+
 
     - name: 上传固件目录
       uses: actions/upload-artifact@main
