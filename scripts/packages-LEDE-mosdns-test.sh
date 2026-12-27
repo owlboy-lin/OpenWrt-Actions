@@ -93,7 +93,7 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 
 
 ## kz8-small
-clone https://github.com/kenzok8/small-package.git package/kz8-small -b main
+clone https://github.com/kenzok8/small-package.git kz8-small -b main
 
 
 ## MedyMa/luci-app
