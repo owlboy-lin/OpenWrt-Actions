@@ -22,7 +22,7 @@ env:
   PLATFORM_FILE: configs/My-Target-X86.txt
   CONFIG_FILE: configs/Packages-LEDE-mosdns.txt
   PACKAGES_SH:  scripts/packages-LEDE-mosdns-test.sh
-  SETTINGS_SH:  immortalwrt/diy-part2.sh
+  SETTINGS_SH:  scripts/JBT-init-settings.sh
   UPLOAD_FIRMWARE: true
   UPLOAD_RELEASE: false
   OPENWRT_NAME: immortalwrt
