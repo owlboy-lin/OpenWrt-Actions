@@ -42,5 +42,5 @@ done
 # 生成 sha256 校验文件
 sha256sum * > sha256sums.txt
 
-echo "FIRMWARE=$PWD"
-echo "status=success"
+echo "FIRMWARE=$PWD" >> "$GITHUB_ENV"
+echo "status=success" >> "$GITHUB_OUTPUT"
