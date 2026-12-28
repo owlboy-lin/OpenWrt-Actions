@@ -17,6 +17,8 @@ find ./bin/targets -type f -exec cp {} ./artifact/firmware/ \;
 
 # 复制 ipk
 find ./bin/packages -type f -name "*.ipk" -exec cp {} ./artifact/package/ \;
+# 复制 apk
+find ./bin/packages -type f -name "*.apk" -exec cp {} ./artifact/package/ \;
 # 删除 targets 下的 packages 目录
 find ./bin/targets -type d -name "packages" -exec rm -rf {} +
 
