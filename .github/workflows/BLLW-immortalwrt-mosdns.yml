@@ -188,22 +188,13 @@ jobs:
       id: organize
       if: steps.compile.outputs.status == 'success' && !cancelled()
       run: |
-        cd openwrt
-        mkdir -p ./artifact/firmware
-        mkdir -p ./artifact/package
-        mkdir -p ./artifact/buildinfo
-        rm -rf $(find ./bin/targets/ -type d -name "packages")
-        cp -rf $(find ./bin/targets/ -type f) ./artifact/firmware/
-        cp -rf $(find ./bin/packages/ -type f -name "*.apk") ./artifact/package/
-        cp -rf $(find ./bin/targets/ -type f -name "*.buildinfo" -o -name "*.manifest") ./artifact/buildinfo/
-        cp -f ./.config ./artifact/buildinfo/${{ env.Firmware_Name }}.info
-        cp -f ./.config ./artifact/firmware/${{ env.Firmware_Name }}.info
-        cp -f ./feeds.conf.default ./artifact/buildinfo/
-        cd artifact/firmware/
-        rename "s/openwrt/${{ env.Firmware_Name }}${{ env.FILE_DATE }}/" *
-        rename "s/immortalwrt/${{ env.Firmware_Name }}${{ env.FILE_DATE }}/" *
-        echo "FIRMWARE=$PWD" >> $GITHUB_ENV
-        echo "status=success" >> $GITHUB_OUTPUT
+        chmod +x ./scripts/organize-stable.sh
+        ./scripts/organize-stable.sh    - name: 整理文件
+      id: organize
+      if: steps.compile.outputs.status == 'success' && !cancelled()
+      run: |
+        chmod +x ./scripts/organize-stable.sh
+        ./scripts/organize-stable.sh
 
 
     - name: 上传固件目录
@@ -211,7 +202,7 @@ jobs:
       if: env.UPLOAD_FIRMWARE == 'true' && steps.organize.outputs.status == 'success' && !cancelled()
       with:
         name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_NAME }}_firmware_${{ env.FILE_DATE }}
-        path: ${{ env.FIRMWARE }}
+        path: openwrt/artifact/firmware/
 
 
     - name: 上传配置文件
@@ -228,31 +219,32 @@ jobs:
         name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_package${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
         path: openwrt/artifact/package/
 
-    # - name: 生成发布标签
-    #   id: tag
-    #   if: env.UPLOAD_RELEASE == 'true' && steps.compile.outputs.status == 'success' && !cancelled()
-    #   run: |
-    #     VERSION1="${REPO_BRANCH#*-}"
+    - name: 生成发布标签
+      id: tag
+      if: env.UPLOAD_RELEASE == 'true' && steps.compile.outputs.status == 'success' && !cancelled()
+      run: |
+        VERSION1="${REPO_BRANCH#*-}"
 
-    #     echo -e "
-    #     ★ 源码 : ${{ env.REPO_URL }} 
-    #     ★ 分支 : ${{ env.REPO_BRANCH }} 
-    #     ★ 感谢源码作者无私分享！
+        echo -e "
+        ★ 源码 : ${{ env.REPO_URL }} 
+        ★ 分支 : ${{ env.REPO_BRANCH }} 
+        ★ 感谢源码作者无私分享！
 
-    #     ⏰ 编译时间：${{ env.FILE_TIME1 }}
-    #     🎉 X86-64 平台\n✅ ${VERSION1} 源码\n❗️ ip地址 : 192.168.8.1" >> release.txt
-    #     echo "release_tag=$(date +"%Y.%m.%d-${VERSION1}_X86-64"-${{ env.Firmware_Name }})" >> $GITHUB_OUTPUT
-    #     echo "status=success" >> $GITHUB_OUTPUT
+        ⏰ 编译时间：${{ env.FILE_TIME }}
+        🎉 X86-64 平台\n✅ ${VERSION1} 源码\n❗️ ip地址 : 192.168.89.1" >> release.txt
+        echo "release_tag=$(date +"%Y.%m.%d-${VERSION1}_X86-64"-${{ env.Firmware_Name }})" >> $GITHUB_OUTPUT
+        echo "status=success" >> $GITHUB_OUTPUT
 
-    # - name: 自动发布固件到 Releases
-    #   uses: softprops/action-gh-release@master
-    #   if: steps.compile.outputs.status == 'success' && env.UPLOAD_RELEASE == 'true' && !cancelled()
-    #   env:
-    #     GITHUB_TOKEN: ${{ secrets.GIT_USER_TOKEN }}
-    #   with:
-    #     tag_name: ${{ steps.tag.outputs.release_tag }}
-    #     body_path: release.txt
-    #     files: ${{ env.FIRMWARE }}/*
+    - name: 上传固件到发布
+      uses: softprops/action-gh-release@master
+      if: steps.compile.outputs.status == 'success' && env.UPLOAD_RELEASE == 'true' && !cancelled()
+      env:
+        GITHUB_TOKEN: ${{ secrets.GIT_USER_TOKEN }}
+      with:
+        tag_name: ${{ steps.tag.outputs.release_tag }}
+        body_path: release.txt
+        files: openwrt/artifact/firmware/*
+        fail_on_unmatched_files: true
 
     # - name: 删除运行记录
     #   uses: Mattraks/delete-workflow-runs@main

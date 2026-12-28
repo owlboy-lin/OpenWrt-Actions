@@ -232,7 +232,8 @@ jobs:
       with:
         tag_name: ${{ steps.tag.outputs.release_tag }}
         body_path: release.txt
-        files: ${{ env.FIRMWARE }}/*
+        files: openwrt/artifact/firmware/*
+        fail_on_unmatched_files: true
 
     # - name: 删除运行记录
     #   uses: Mattraks/delete-workflow-runs@main
