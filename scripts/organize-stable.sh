@@ -12,13 +12,14 @@ cd openwrt
 # 创建输出目录
 mkdir -p ./artifact/firmware ./artifact/package ./artifact/buildinfo
 
+# 复制固件文件
+find ./bin/targets -type f -exec cp {} ./artifact/firmware/ \;
+
+# 复制 ipk
+find ./bin/packages -type f -name "*.ipk" -exec cp {} ./artifact/package/ \;
 # 删除 targets 下的 packages 目录
 find ./bin/targets -type d -name "packages" -exec rm -rf {} +
 
-# 复制固件文件
-find ./bin/targets -type f -exec cp {} ./artifact/firmware/ \;
-# 复制 ipk
-find ./bin/packages -type f -name "*.ipk" -exec cp {} ./artifact/package/ \;
 # 复制 buildinfo / manifest
 find ./bin/targets -type f \( -name "*.buildinfo" -o -name "*.manifest" \) -exec cp {} ./artifact/buildinfo/ \;
 
