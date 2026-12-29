@@ -92,17 +92,26 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 # clone https://github.com/animegasan/luci-app-wolplus.git luci-app-wolplus -b main
 
 
-## kz8-small
+## kz8-small（kenzok8/small-package 软件包合集；本地 package/ 会覆盖同名 feeds 包）
 clone https://github.com/kenzok8/small-package.git kz8-small -b main
-
-
-## MedyMa/luci-app
-# clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
-# mv package/MedyMa-app/Luci-app/luci-app-adguardhome luci-app-adguardhome
-# rm -rf package/MedyMa-app
+# 按 kenzok8 官方说明清理与 ImmortalWrt 冲突的核心系统包，避免顶掉原生 base-files/dnsmasq/nftables 等
+rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
+# honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
+rm -rf kz8-small/honk kz8-small/luci-app-honk
+clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
+mv openwrt-honk-tmp/honk openwrt-honk-tmp/luci-app-honk ./
+rm -rf openwrt-honk-tmp
 
 
 popd > /dev/null
+
+echo "==> 替换 adguardhome 与清理官方 feed mosdns"
+rm -rf feeds/packages/net/mosdns
+rm -rf package/small/kz8-small/luci-app-adguardhome
+rm -rf package/small/luci-app-adguardhome
+clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
+mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
+rm -rf package/MedyMa-app
 
 echo "==> 清理悬空软链（feeds 目录已删除、又没有补回来的那些包）"
 if [ -d package/feeds ]; then

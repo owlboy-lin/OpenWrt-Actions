@@ -189,12 +189,10 @@ jobs:
       if: steps.compile.outputs.status == 'success' && !cancelled()
       run: |
         chmod +x ./scripts/organize-stable.sh
-        ./scripts/organize-stable.sh    - name: 整理文件
-      id: organize
-      if: steps.compile.outputs.status == 'success' && !cancelled()
-      run: |
-        chmod +x ./scripts/organize-stable.sh
         ./scripts/organize-stable.sh
+      env:
+        Firmware_Name: ${{ env.Firmware_Name }}
+        FILE_DATE: ${{ env.FILE_DATE }}
 
 
     - name: 上传固件目录
