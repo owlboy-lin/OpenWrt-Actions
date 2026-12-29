@@ -18,9 +18,11 @@ rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2sock
 rm -rf feeds/luci/applications/{luci-app-mosdns,luci-app-passwall,luci-app-smartdns,luci-app-adguardhome}
 
 echo "==> 克隆依赖插件"
-# passwall 新版 xray-core (26.12.22+) go.mod 要求 Go >= 1.27，替换官方旧版 golang
-rm -rf feeds/packages/lang/golang
-clone https://github.com/kenzok8/golang feeds/packages/lang/golang -b 1.27
+# passwall 新版 xray-core (26.12.22+) go.mod 要求 Go >= 1.27；将官方多版本 golang 的默认版本切到 1.27（官方源已含 golang1.27）
+if [ -f feeds/packages/lang/golang/golang-values.mk ]; then
+  sed -i 's/^GO_DEFAULT_VERSION:=.*/GO_DEFAULT_VERSION:=1.27/' feeds/packages/lang/golang/golang-values.mk
+  grep '^GO_DEFAULT_VERSION' feeds/packages/lang/golang/golang-values.mk
+fi
 
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
 clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
