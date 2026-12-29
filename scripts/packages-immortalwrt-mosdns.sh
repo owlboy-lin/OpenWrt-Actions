@@ -18,6 +18,10 @@ rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2sock
 rm -rf feeds/luci/applications/{luci-app-mosdns,luci-app-passwall,luci-app-smartdns,luci-app-adguardhome}
 
 echo "==> 克隆依赖插件"
+# passwall 新版 xray-core (26.12.22+) go.mod 要求 Go >= 1.27，替换官方旧版 golang
+rm -rf feeds/packages/lang/golang
+clone https://github.com/kenzok8/golang feeds/packages/lang/golang -b 1.27
+
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
 clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
 # passwall-packages 里的 shadowsocks-rust 未适配 immortalwrt vendor 离线构建，保留使用官方 feeds 版本
