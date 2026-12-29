@@ -92,8 +92,10 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 # clone https://github.com/animegasan/luci-app-wolplus.git luci-app-wolplus -b main
 
 
-## kz8-small
+## kz8-small（kenzok8/small-package 软件包合集；本地 package/ 会覆盖同名 feeds 包）
 clone https://github.com/kenzok8/small-package.git kz8-small -b main
+# 按 kenzok8 官方说明清理与 ImmortalWrt 冲突的核心系统包，避免顶掉原生 base-files/dnsmasq/nftables 等
+rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 
 
 ## MedyMa/luci-app

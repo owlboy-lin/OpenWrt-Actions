@@ -27,6 +27,9 @@ env:
   UPLOAD_RELEASE: false
   OPENWRT_NAME: immortalwrt
   OPENWRT_DEVICE: rockchip
+  # small-package 里的包名（目录名），空格分隔，会自动写入 CONFIG_PACKAGE_xxx=y
+  # 示例：luci-app-openlist2 luci-app-openclash ddns-go lucky
+  SMALL_PACKAGE_APPS: ""
   TZ: Asia/Shanghai
 
 jobs:
@@ -96,6 +99,10 @@ jobs:
         [ -d files ] && mv files openwrt/files || echo "files not found"
         [ -f $PLATFORM_FILE ] && cat $PLATFORM_FILE >> openwrt/.config
         [ -f $CONFIG_FILE ] && cat $CONFIG_FILE >> openwrt/.config
+        # 追加 small-package 指定插件开关，避免修改其他流共用的 CONFIG_FILE
+        for pkg in $SMALL_PACKAGE_APPS; do
+          echo "CONFIG_PACKAGE_${pkg}=y" >> openwrt/.config
+        done
         cd openwrt
         chmod +x $GITHUB_WORKSPACE/$SETTINGS_SH && $GITHUB_WORKSPACE/$SETTINGS_SH
         chmod +x $GITHUB_WORKSPACE/$PACKAGES_SH && $GITHUB_WORKSPACE/$PACKAGES_SH
@@ -120,21 +127,38 @@ jobs:
         echo "date2=$(date "+%Y年%m月%d日")" >> $GITHUB_ENV
         echo "status=success" >> $GITHUB_OUTPUT
 
-    - name: Organize and Rename Files
+    - name: 整理文件
       id: organize
-      if: ${{ env.UPLOAD_FIRMWARE == 'true' && !cancelled() }}
+      if: steps.compile.outputs.status == 'success' && !cancelled()
       run: |
-        cd openwrt/bin/targets/rockchip/armv8
-        rm -rf packages *.config *.buildinfo *.json sha256sums 
-        echo "FIRMWARE=$PWD" >> $GITHUB_ENV
-        echo "status=success" >> $GITHUB_OUTPUT
-        
-    - name: Upload the firmware to github
-      uses: actions/upload-artifact@main
-      if: steps.organize.outputs.status == 'success' && !cancelled()
+        chmod +x ./scripts/organize-stable.sh
+        ./scripts/organize-stable.sh
+      env:
+        Firmware_Name: ${{ env.Firmware_Name }}
+        FILE_DATE: ${{ env.FILE_DATE }}
+
+
+    - name: 上传固件目录
+      uses: actions/upload-artifact@v7.0.2
+      if: env.UPLOAD_FIRMWARE == 'true' && steps.organize.outputs.status == 'success' && !cancelled()
       with:
-        name: ${{ env.date1 }}_${{ env.OPENWRT_NAME }}_${{ env.OPENWRT_DEVICE }}
-        path: ${{ env.FIRMWARE }}
+        name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_${{ env.DEVICE_NAME }}_firmware_${{ env.FILE_DATE }}
+        path: openwrt/artifact/firmware/
+
+
+    - name: 上传配置文件
+      if: steps.organize.outputs.status == 'success' && env.UPLOAD_BUILDINFO == 'true' && !cancelled()
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_buildinfo${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+        path: openwrt/artifact/buildinfo/
+
+    - name: 上传插件
+      if: steps.organize.outputs.status == 'success' && env.UPLOAD_PACKAGE == 'true' && !cancelled()
+      uses: actions/upload-artifact@v7.0.2
+      with:
+        name: ${{ env.Firmware_Name }}_${{ env.REPO_BRANCH }}_package${{ env.DEVICE_NAME }}${{ env.FILE_DATE }}
+        path: openwrt/artifact/package/
 
     - name: Generate release tags
       id: tag
