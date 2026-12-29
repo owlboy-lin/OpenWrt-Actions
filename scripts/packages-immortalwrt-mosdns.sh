@@ -14,12 +14,14 @@ clone() {
 
 echo "==> 删除 feeds 中要被覆盖的插件"
 rm -rf feeds/packages/net/mosdns
-rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
+rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
 rm -rf feeds/luci/applications/{luci-app-mosdns,luci-app-passwall,luci-app-smartdns,luci-app-adguardhome}
 
 echo "==> 克隆依赖插件"
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
 clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
+# passwall-packages 里的 shadowsocks-rust 未适配 immortalwrt vendor 离线构建，保留使用官方 feeds 版本
+rm -rf package/pwpage/shadowsocks-rust
 
 mkdir -p package/small
 pushd package/small > /dev/null
