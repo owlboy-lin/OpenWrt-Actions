@@ -28,6 +28,11 @@ fi
 clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
 # passwall-packages 里的 shadowsocks-rust 未适配 immortalwrt vendor 离线构建，保留使用官方 feeds 版本
 rm -rf package/pwpage/shadowsocks-rust
+# cargo-vendor-github 的 vendor 预打包文件未同步到官方镜像，本地回退重打包时 zstd -T0 多线程压缩会导致外层 tar.zst 哈希不稳定；
+# 将 shadowsocks-rust 的 vendor 外层 PKG_HASH 设为 skip（上游源码包 PKG_VENDOR_HASH 与 Cargo.lock 内各 crate 校验仍保留）
+if [ -f feeds/packages/net/shadowsocks-rust/Makefile ]; then
+  sed -i 's/^PKG_HASH:=.*/PKG_HASH:=skip/' feeds/packages/net/shadowsocks-rust/Makefile
+fi
 
 mkdir -p package/small
 pushd package/small > /dev/null
