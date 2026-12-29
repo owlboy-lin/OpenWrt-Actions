@@ -99,9 +99,11 @@ rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp
 
 
 ## MedyMa/luci-app
-# clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
-# mv package/MedyMa-app/Luci-app/luci-app-adguardhome luci-app-adguardhome
-# rm -rf package/MedyMa-app
+rm -rf feeds/packages/net/{mosdns}
+rm -rf kz8-small/{luci-app-adguardhome}
+clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
+mv package/MedyMa-app/Luci-app/luci-app-adguardhome luci-app-adguardhome
+rm -rf package/MedyMa-app
 
 
 popd > /dev/null
