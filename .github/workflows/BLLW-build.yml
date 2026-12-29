@@ -9,7 +9,7 @@
 #   * 去掉 UPLOAD_BIN_DIR / DEVICE_NAME / FILE_DATE 这些恒为空或恒为 false 的死配置
 #   * 下载/编译/整理/发布全部失败即停，不再用 steps.*.outputs.status 手工串状态
 #
-name: build
+name: BLLW-build
 
 on:
   workflow_call:

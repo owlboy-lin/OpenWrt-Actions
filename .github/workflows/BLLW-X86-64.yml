@@ -2,7 +2,7 @@
 # X86-64 平台
 # 定时：每周四 20:00 UTC = 每周五 04:00 (Asia/Shanghai)
 #
-name: BLLW-X86-64
+name: BLLW-x86-64
 
 on:
   repository_dispatch:
@@ -23,7 +23,7 @@ jobs:
   build:
     uses: ./.github/workflows/BLLW-build.yml
     with:
-      platform: BLLW-X86-64
+      platform: BLLW-x86-64
       branch: openwrt-25.12
       configs: configs/My-Target-X86-Actions-immortalwrt.txt,configs/Packages-immortalwrt-25.12-mosdns.txt,configs/Packages-5G.txt
       clash_core: amd64
