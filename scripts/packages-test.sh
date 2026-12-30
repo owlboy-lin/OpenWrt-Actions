@@ -14,18 +14,22 @@ clone() {
 
 echo "==> 删除 feeds 中被覆盖的插件"
 rm -rf feeds/packages/net/{mosdns,lucky}
-rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
+rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
 rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-homeproxy,luci-app-timecontrol}
 rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
 rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
 
-rm -rf feeds/packages/lang/golang
+# 保留官方多版本 golang 目录（adguardhome/cloudflared 等依赖 golang1.27/host 子包），仅将默认 golang 切到 1.27
+if [ -f feeds/packages/lang/golang/golang-values.mk ]; then
+  sed -i 's/^GO_DEFAULT_VERSION:=.*/GO_DEFAULT_VERSION:=1.27/' feeds/packages/lang/golang/golang-values.mk
+  grep '^GO_DEFAULT_VERSION' feeds/packages/lang/golang/golang-values.mk
+fi
 rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 
 echo "==> 克隆依赖插件"
 # passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
 # clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
-clone https://github.com/kenzok8/golang feeds/packages/lang/golang -b 1.27 
+# golang 已改用官方 GO_DEFAULT_VERSION:=1.27，不再整目录替换 feeds/packages/lang/golang 
 
 
 mkdir -p package/small
@@ -37,6 +41,10 @@ clone https://github.com/kenzok8/small-package.git kz8-small -b main
 rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 # 删除 luci-theme-design：2024 旧版模板调用 disp.node()，与 ucode LuCI 不兼容会导致后台页面报错
 rm -rf kz8-small/luci-theme-design
+# 修复 aliyundrive-webdav 翻译子包 PKG_PO_VERSION 写成 2.3.3-1（缺少 -r）导致 ImmortalWrt 25.12 apk 版本校验失败
+if [ -f kz8-small/luci-app-aliyundrive-webdav/Makefile ]; then
+  sed -i 's|^PKG_PO_VERSION:=.*|PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)|' kz8-small/luci-app-aliyundrive-webdav/Makefile
+fi
 # honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
 rm -rf kz8-small/honk kz8-small/luci-app-honk
 clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
@@ -67,6 +75,8 @@ clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwal
 
 # ssrp
 clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
+# helloworld 自带的 simple-obfs 使用旧 PKG_MIRROR_HASH 且本地覆盖官方包会导致下载失败，删除后使用保留的官方 feed 版本
+rm -rf luci-app-ssr-plus/simple-obfs
 
 # mosdns
 # clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
