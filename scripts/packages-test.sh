@@ -104,9 +104,6 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 # clone https://github.com/animegasan/luci-app-wolplus.git luci-app-wolplus -b main
 
 
-
-
-
 popd > /dev/null
 
 echo "==> 替换 adguardhome 与清理官方 feed mosdns"
