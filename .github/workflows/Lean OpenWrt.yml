@@ -34,7 +34,7 @@ env:
   OPENWRT_DEVICE: rockchip
   # small-package 里的包名（目录名），空格分隔，会自动写入 CONFIG_PACKAGE_xxx=y
   # 示例：luci-app-openlist2 luci-app-openclash ddns-go lucky
-  SMALL_PACKAGE_APPS: "luci-app-poweroff luci-app-speedtest-web"
+  SMALL_PACKAGE_APPS: "luci-app-honk luci-app-poweroff luci-app-speedtest-web"
   TZ: Asia/Shanghai
 
 jobs:
