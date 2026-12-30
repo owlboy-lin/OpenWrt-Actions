@@ -1,0 +1,2 @@
+# 本地克隆用于参考，不作为子模块提交（避免 git exit code 128 警告）
+/XiaoBinin-Actions-immortalwrt/
