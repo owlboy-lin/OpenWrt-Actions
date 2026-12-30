@@ -23,17 +23,13 @@ rm -rf feeds/packages/lang/golang
 rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 
 echo "==> 克隆依赖插件"
+# passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
+# clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
 clone https://github.com/kenzok8/golang feeds/packages/lang/golang -b 1.27 
 
 
 mkdir -p package/small
 pushd package/small > /dev/null
-
-## kz8-small（kenzok8/small-package 软件包合集；本地 package/ 会覆盖同名 feeds 包）
-clone https://github.com/kenzok8/small-package.git kz8-small -b main
-# 按 kenzok8 官方说明清理与 ImmortalWrt 冲突的核心系统包，避免顶掉原生 base-files/dnsmasq/nftables 等
-rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
-
 
 # 主题
 clone https://github.com/eamonxg/luci-theme-aurora.git luci-theme-aurora -b master
@@ -54,8 +50,8 @@ clone https://github.com/eamonxg/luci-theme-aurora.git luci-theme-aurora -b mast
 # clone https://github.com/VIKINGYFY/packages.git VIKINGYFY-packages -b main
 
 # passwall / passwall2
-clone https://github.com/Openwrt-Passwall/openwrt-passwall.git luci-app-passwall -b main
-clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwall2 -b main
+# clone https://github.com/Openwrt-Passwall/openwrt-passwall.git luci-app-passwall -b main
+# clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwall2 -b main
 
 # ssrp
 #clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
@@ -96,8 +92,10 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 # clone https://github.com/animegasan/luci-app-wolplus.git luci-app-wolplus -b main
 
 
-# 删除 luci-theme-design：2024 旧版模板调用 disp.node()，与 ucode LuCI 不兼容会导致后台页面报错
-rm -rf kz8-small/luci-theme-design
+## kz8-small（kenzok8/small-package 软件包合集；本地 package/ 会覆盖同名 feeds 包）
+clone https://github.com/kenzok8/small-package.git kz8-small -b main
+# 按 kenzok8 官方说明清理与 ImmortalWrt 冲突的核心系统包，避免顶掉原生 base-files/dnsmasq/nftables 等
+rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 # honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
 rm -rf kz8-small/honk kz8-small/luci-app-honk
 clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
@@ -106,16 +104,6 @@ rm -rf openwrt-honk-tmp
 
 
 popd > /dev/null
-
-rm -rf feeds/packages/net/{mosdns,lucky}
-rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
-rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-homeproxy,luci-app-timecontrol}
-rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
-rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
-
-
-# passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
-clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
 
 echo "==> 替换 adguardhome 与清理官方 feed mosdns"
 rm -rf feeds/packages/net/mosdns
