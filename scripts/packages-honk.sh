@@ -1,0 +1,123 @@
+#!/usr/bin/env bash
+#
+# 处理 feeds 里的插件，并克隆需要覆盖/新增的第三方插件
+# 必须在 openwrt 源码根目录执行（build.yml 已保证）
+#
+set -euo pipefail
+
+clone() {
+  local url="$1" dir="$2"
+  shift 2
+  echo "==> clone ${url} -> ${dir}"
+  git clone --depth 1 "$@" "$url" "$dir"
+}
+
+echo "==> 删除 feeds 中被覆盖的插件"
+rm -rf feeds/packages/net/{mosdns,lucky}
+rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,simple-obfs,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
+rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-homeproxy,luci-app-timecontrol}
+rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
+rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
+
+rm -rf feeds/packages/lang/golang
+rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
+
+echo "==> 克隆依赖插件"
+# passwall 的依赖包（xray-core / sing-box / hysteria / geoview ...）
+# clone https://github.com/Openwrt-Passwall/openwrt-passwall-packages.git package/pwpage
+clone https://github.com/kenzok8/golang feeds/packages/lang/golang -b 1.27 
+
+
+mkdir -p package/small
+pushd package/small > /dev/null
+
+## kz8-small（kenzok8/small-package 软件包合集；本地 package/ 会覆盖同名 feeds 包）
+clone https://github.com/kenzok8/small-package.git kz8-small -b main
+# 按 kenzok8 官方说明清理与 ImmortalWrt 冲突的核心系统包，避免顶掉原生 base-files/dnsmasq/nftables 等
+rm -rf kz8-small/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
+# 删除 luci-theme-design：2024 旧版模板调用 disp.node()，与 ucode LuCI 不兼容会导致后台页面报错
+rm -rf kz8-small/luci-theme-design
+# honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
+rm -rf kz8-small/honk kz8-small/luci-app-honk
+clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
+mv openwrt-honk-tmp/honk openwrt-honk-tmp/luci-app-honk ./
+rm -rf openwrt-honk-tmp
+
+# 主题
+clone https://github.com/eamonxg/luci-theme-aurora.git luci-theme-aurora -b master
+
+# 定时控制
+# clone https://github.com/gaobin89/luci-app-timecontrol.git luci-app-timecontrol -b js
+
+# homeproxy（immortalwrt 版本，规则文件由 scripts/homeproxy.sh 在后面补）
+# clone https://github.com/immortalwrt/homeproxy.git homeproxy -b master
+
+# lucky
+# clone https://github.com/gdy666/luci-app-lucky.git luci-app-lucky -b main
+
+# smartdns
+# clone https://github.com/pymumu/luci-app-smartdns.git luci-app-smartdns -b master
+
+# VIKINGYFY/packages（一堆 luci 依赖）
+# clone https://github.com/VIKINGYFY/packages.git VIKINGYFY-packages -b main
+
+# passwall / passwall2
+clone https://github.com/Openwrt-Passwall/openwrt-passwall.git luci-app-passwall -b main
+clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwall2 -b main
+
+# ssrp
+clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
+
+# mosdns
+# clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
+
+# adguardhome
+# git clone -b 2024.09.05 --depth 1 https://github.com/XiaoBinin/luci-app-adguardhome.git
+# clone https://github.com/kenzok78/luci-app-adguardhome.git luci-app-adguardhome -b main
+# git clone -b master --depth 1 https://github.com/rufengsuixing/luci-app-adguardhome.git
+
+# smartdns
+# git clone -b master --depth 1 https://github.com/pymumu/luci-app-smartdns.git
+# git clone -b master --depth 1 https://github.com/pymumu/smartdns.git
+# sed -i 's@include ../../lang/rust/rust-package.mk@include $(TOPDIR)/feeds/packages/lang/rust/rust-package.mk@g' smartdns/package/openwrt/Makefile
+# sed -n '33p' smartdns/package/openwrt/Makefile
+
+# 网络测速
+# clone https://github.com/muink/luci-app-netspeedtest.git luci-app-netspeedtest -b master
+# clone https://github.com/sirpdboy/netspeedtest.git luci-app-netspeedtest -b main
+
+# openclash
+# clone https://github.com/vernesong/OpenClash.git OpenClash -b master
+
+# 透明代理系
+# clone https://github.com/nikkinikki-org/OpenWrt-nikki.git luci-app-nikki -b main
+# clone https://github.com/nikkinikki-org/OpenWrt-momo.git luci-app-momo -b main
+# clone https://github.com/QiuSimons/luci-app-daed.git luci-app-daed -b master
+# 流量监控（luci 前端 + bandix 核心包；核心是预编译二进制，按架构从 release 下载）
+clone https://github.com/timsaya/luci-app-bandix.git luci-app-bandix -b main
+clone https://github.com/timsaya/openwrt-bandix.git openwrt-bandix -b main
+# 温度显示（状态页）
+clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status -b master
+# 网盘（alist 的继任者，取代已失效的 aliyundrive-webdav）
+# clone https://github.com/sbwml/luci-app-openlist2.git luci-app-openlist2 -b main
+#luci-app-wolplus
+# clone https://github.com/animegasan/luci-app-wolplus.git luci-app-wolplus -b main
+
+
+popd > /dev/null
+
+echo "==> 替换 adguardhome 与清理官方 feed mosdns"
+rm -rf feeds/packages/net/mosdns
+rm -rf package/small/kz8-small/luci-app-adguardhome
+rm -rf package/small/luci-app-adguardhome
+clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
+mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
+rm -rf package/MedyMa-app
+
+echo "==> 清理悬空软链（feeds 目录已删除、又没有补回来的那些包）"
+if [ -d package/feeds ]; then
+  find package/feeds -xtype l -delete
+fi
+echo "悬空软链数量: $(find package/feeds -xtype l 2>/dev/null | wc -l)"
+
+echo "✅ packages.sh 完成"
