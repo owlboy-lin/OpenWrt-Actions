@@ -20,7 +20,7 @@ env:
   Firmware_Name: Lean-immortalwrt-x86-64
   DEVICE_NAME: x86-64
   REPO_URL: https://github.com/immortalwrt/immortalwrt
-  REPO_BRANCH: openwrt-24.10
+  REPO_BRANCH: v25.12.2
   PLATFORM_FILE: configs/My-Target-X86.txt
   CONFIG_FILE: configs/Packages-LEDE-mosdns.txt
   PACKAGES_SH:  scripts/packages-LEDE-mosdns-test.sh
