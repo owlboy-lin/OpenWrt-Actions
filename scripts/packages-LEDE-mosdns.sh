@@ -33,13 +33,13 @@ clone https://github.com/eamonxg/luci-theme-aurora.git luci-theme-aurora -b mast
 # clone https://github.com/gaobin89/luci-app-timecontrol.git luci-app-timecontrol -b js
 
 # homeproxy（immortalwrt 版本，规则文件由 scripts/homeproxy.sh 在后面补）
-clone https://github.com/immortalwrt/homeproxy.git homeproxy -b master
+# clone https://github.com/immortalwrt/homeproxy.git homeproxy -b master
 
 # lucky
-clone https://github.com/gdy666/luci-app-lucky.git luci-app-lucky -b main
+# clone https://github.com/gdy666/luci-app-lucky.git luci-app-lucky -b main
 
 # smartdns
-clone https://github.com/pymumu/luci-app-smartdns.git luci-app-smartdns -b master
+# clone https://github.com/pymumu/luci-app-smartdns.git luci-app-smartdns -b master
 
 # VIKINGYFY/packages（一堆 luci 依赖）
 # clone https://github.com/VIKINGYFY/packages.git VIKINGYFY-packages -b main
@@ -49,14 +49,23 @@ clone https://github.com/Openwrt-Passwall/openwrt-passwall.git luci-app-passwall
 clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwall2 -b main
 
 # ssrp
-#clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
+clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
+# helloworld 自带的 simple-obfs PKG_MIRROR_HASH 偏旧会导致下载失败，删除后使用保留的官方 feed 版本
+rm -rf luci-app-ssr-plus/simple-obfs
+# 修复 mihomo / xray-core 硬编码 staging_dir/host/bin/upx：feeds 里的 upx host 包实际安装到 staging_dir/hostpkg/bin/upx
+for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile; do
+  if [ -f "$mf" ]; then
+    sed -i 's|STAGING_DIR_HOST)/bin/upx|STAGING_DIR_HOSTPKG)/bin/upx|g' "$mf"
+    grep 'STAGING_DIR_HOST.*bin/upx' "$mf" || true
+  fi
+done
 
 # mosdns
 clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
 # git clone -b 2024.09.05 --depth 1 https://github.com/XiaoBinin/luci-app-adguardhome.git
-clone https://github.com/kenzok78/luci-app-adguardhome.git luci-app-adguardhome -b main
+# clone https://github.com/kenzok78/luci-app-adguardhome.git luci-app-adguardhome -b main
 # git clone -b master --depth 1 https://github.com/rufengsuixing/luci-app-adguardhome.git
 
 # smartdns
@@ -87,6 +96,13 @@ clone https://github.com/sbwml/luci-app-openlist2.git luci-app-openlist2 -b main
 clone https://github.com/animegasan/luci-app-wolplus.git luci-app-wolplus -b main
 
 popd > /dev/null
+
+echo "==> 替换 adguardhome 与清理官方 feed mosdns"
+rm -rf package/small/kz8-small/luci-app-adguardhome
+rm -rf package/small/luci-app-adguardhome
+clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
+mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
+rm -rf package/MedyMa-app
 
 echo "==> 清理悬空软链（feeds 目录已删除、又没有补回来的那些包）"
 if [ -d package/feeds ]; then

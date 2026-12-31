@@ -86,7 +86,7 @@ for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile
 done
 
 # mosdns
-# clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
+clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
 # git clone -b 2024.09.05 --depth 1 https://github.com/XiaoBinin/luci-app-adguardhome.git
