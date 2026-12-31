@@ -47,6 +47,10 @@ rm -rf kz8-small/luci-theme-design
 if [ -f kz8-small/luci-app-aliyundrive-webdav/Makefile ]; then
   sed -i 's|^PKG_PO_VERSION:=.*|PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)|' kz8-small/luci-app-aliyundrive-webdav/Makefile
 fi
+# 修复 kz8-small 自带 check.c 的 alarm_func 签名为 void()，GCC 15 下 signal(SIGALRM, alarm_func) 报不兼容指针类型 error
+if [ -f kz8-small/shadowsocksr-libev/src/server/check.c ]; then
+  sed -i 's/^static void alarm_func()$/static void alarm_func(int sig)/' kz8-small/shadowsocksr-libev/src/server/check.c
+fi
 # honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
 rm -rf kz8-small/honk kz8-small/luci-app-honk
 clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
@@ -88,6 +92,7 @@ for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile
 done
 
 # mosdns
+find ./ | grep Makefile | grep mosdns | xargs rm -f
 clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
@@ -126,9 +131,8 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 popd > /dev/null
 
 echo "==> 替换 adguardhome 与清理官方 feed mosdns"
-rm -rf feeds/packages/net/mosdns
-rm -rf package/small/kz8-small/luci-app-adguardhome
-rm -rf package/small/luci-app-adguardhome
+find ./ | grep Makefile | grep adguardhome | xargs rm -f
+find ./ | grep Makefile | grep luci-app-adguardhome | xargs rm -f
 clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
 mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
 rm -rf package/MedyMa-app
