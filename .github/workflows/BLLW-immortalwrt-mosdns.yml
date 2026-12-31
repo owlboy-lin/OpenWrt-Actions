@@ -31,11 +31,9 @@ env:
   # 修改 REPO_BRANCH 来达到更改编译版本
   Firmware_Name: BLLW-immortalwrt-mosdns
   PLATFORM_FILE: configs/My-Target-X86.txt
-  CONFIG_FILE: configs/Packages-immortalwrt-mosdns.txt
+  CONFIG_FILE: configs/Packages-test.txt
+  PACKAGES_SH: scripts/packages-test.sh
   SETTINGS_SH: scripts/BLLW-init-settings.sh
-  PACKAGES_SH: scripts/packages-immortalwrt-mosdns.sh
-  CLASH_CORE_SH: scripts/preset-clash-core-amd64.sh
-  HANDLES_SH: scripts/Handles.sh
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_BUILDINFO: true
@@ -148,7 +146,6 @@ jobs:
         cd openwrt
         chmod +x $GITHUB_WORKSPACE/$SETTINGS_SH && $GITHUB_WORKSPACE/$SETTINGS_SH
         chmod +x $GITHUB_WORKSPACE/$PACKAGES_SH && $GITHUB_WORKSPACE/$PACKAGES_SH
-        chmod +x $GITHUB_WORKSPACE/$CLASH_CORE_SH && $GITHUB_WORKSPACE/$CLASH_CORE_SH
 
     - name: 下载文件
       run: |
