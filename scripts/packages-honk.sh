@@ -69,14 +69,16 @@ clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwal
 clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
 # helloworld 自带的 simple-obfs PKG_MIRROR_HASH 偏旧会导致下载失败，删除后使用保留的官方 feed 版本
 rm -rf luci-app-ssr-plus/simple-obfs
-# 修复 mihomo 硬编码 staging_dir/host/bin/upx：feeds 里的 upx host 包实际安装到 staging_dir/hostpkg/bin/upx
-if [ -f luci-app-ssr-plus/mihomo/Makefile ]; then
-  sed -i 's|STAGING_DIR_HOST)/bin/upx|STAGING_DIR_HOSTPKG)/bin/upx|g' luci-app-ssr-plus/mihomo/Makefile
-  grep 'STAGING_DIR_HOST.*bin/upx' luci-app-ssr-plus/mihomo/Makefile || true
-fi
+# 修复 mihomo / xray-core 硬编码 staging_dir/host/bin/upx：feeds 里的 upx host 包实际安装到 staging_dir/hostpkg/bin/upx
+for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile; do
+  if [ -f "$mf" ]; then
+    sed -i 's|STAGING_DIR_HOST)/bin/upx|STAGING_DIR_HOSTPKG)/bin/upx|g' "$mf"
+    grep 'STAGING_DIR_HOST.*bin/upx' "$mf" || true
+  fi
+done
 
 # mosdns
-# clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
+clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
 # git clone -b 2024.09.05 --depth 1 https://github.com/XiaoBinin/luci-app-adguardhome.git

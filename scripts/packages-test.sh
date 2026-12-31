@@ -19,10 +19,12 @@ rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-ho
 rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
 rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
 
-# 保留官方多版本 golang 目录（adguardhome/cloudflared 等依赖 golang1.27/host 子包），仅将默认 golang 切到 1.27
-if [ -f feeds/packages/lang/golang/golang-values.mk ]; then
+# 仅官方多版本 golang 结构含 GO_DEFAULT_VERSION 时切换到 1.27；LEDE 等单版本 golang（已原生 1.27）直接跳过
+if [ -f feeds/packages/lang/golang/golang-values.mk ] && grep -q '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk; then
   sed -i 's/^GO_DEFAULT_VERSION:=.*/GO_DEFAULT_VERSION:=1.27/' feeds/packages/lang/golang/golang-values.mk
-  grep '^GO_DEFAULT_VERSION' feeds/packages/lang/golang/golang-values.mk
+  grep '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk || true
+else
+  echo "当前源无 GO_DEFAULT_VERSION 配置（单版本 golang 或已是高版本），跳过 Go 默认版本修改"
 fi
 rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 
@@ -77,9 +79,16 @@ clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwal
 clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
 # helloworld 自带的 simple-obfs 使用旧 PKG_MIRROR_HASH 且本地覆盖官方包会导致下载失败，删除后使用保留的官方 feed 版本
 rm -rf luci-app-ssr-plus/simple-obfs
+# 修复 mihomo / xray-core 硬编码 staging_dir/host/bin/upx：feeds 里的 upx host 包实际安装到 staging_dir/hostpkg/bin/upx
+for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile; do
+  if [ -f "$mf" ]; then
+    sed -i 's|STAGING_DIR_HOST)/bin/upx|STAGING_DIR_HOSTPKG)/bin/upx|g' "$mf"
+    grep 'STAGING_DIR_HOST.*bin/upx' "$mf" || true
+  fi
+done
 
 # mosdns
-# clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
+clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
 # git clone -b 2024.09.05 --depth 1 https://github.com/XiaoBinin/luci-app-adguardhome.git

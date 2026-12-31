@@ -32,11 +32,9 @@ env:
   Firmware_Name: JBT-immortalwrt-mosdns
   DEVICE_NAME: X86_64
   PLATFORM_FILE: configs/My-Target-X86.txt
-  CONFIG_FILE: configs/Packages-immortalwrt-mosdns.txt
+  CONFIG_FILE: configs/Packages-test.txt
+  PACKAGES_SH: scripts/packages-test.sh
   SETTINGS_SH: scripts/JBT-init-settings.sh
-  PACKAGES_SH: scripts/packages-immortalwrt-mosdns.sh
-  CLASH_CORE_SH: scripts/preset-clash-core-amd64.sh
-  HANDLES_SH: scripts/Handles.sh
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_BUILDINFO: true
@@ -242,7 +240,7 @@ jobs:
 
         ⏰ 编译时间：${{ env.FILE_TIME1 }}
         🎉 X86-64 平台\n✅ ${VERSION1} 源码\n❗️ ip地址 : 192.168.24.10" >> release.txt
-        echo "release_tag=$(date +"%Y.%m.%d-${VERSION1}_X86-64"-${{ env.Firmware_Name }})" >> $GITHUB_OUTPUT
+        echo "release_tag=$(date +"%Y.%m.%d.%H.%M-${VERSION1}_X86-64")-${{ env.Firmware_Name }}" >> $GITHUB_OUTPUT
         echo "status=success" >> $GITHUB_OUTPUT
 
     - name: 自动发布固件到 Releases
