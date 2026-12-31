@@ -19,10 +19,12 @@ rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-ho
 rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
 rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
 
-# 保留官方多版本 golang 目录（adguardhome/cloudflared 等依赖 golang1.27/host 子包），仅将默认 golang 切到 1.27
-if [ -f feeds/packages/lang/golang/golang-values.mk ]; then
+# 仅官方多版本 golang 结构含 GO_DEFAULT_VERSION 时切换到 1.27；LEDE 等单版本 golang（已原生 1.27）直接跳过
+if [ -f feeds/packages/lang/golang/golang-values.mk ] && grep -q '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk; then
   sed -i 's/^GO_DEFAULT_VERSION:=.*/GO_DEFAULT_VERSION:=1.27/' feeds/packages/lang/golang/golang-values.mk
-  grep '^GO_DEFAULT_VERSION' feeds/packages/lang/golang/golang-values.mk
+  grep '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk || true
+else
+  echo "当前源无 GO_DEFAULT_VERSION 配置（单版本 golang 或已是高版本），跳过 Go 默认版本修改"
 fi
 rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 
