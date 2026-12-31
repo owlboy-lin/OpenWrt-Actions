@@ -47,6 +47,10 @@ rm -rf kz8-small/luci-theme-design
 if [ -f kz8-small/luci-app-aliyundrive-webdav/Makefile ]; then
   sed -i 's|^PKG_PO_VERSION:=.*|PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)|' kz8-small/luci-app-aliyundrive-webdav/Makefile
 fi
+# 修复 kz8-small 自带 check.c 的 alarm_func 签名为 void()，GCC 15 下 signal(SIGALRM, alarm_func) 报不兼容指针类型 error
+if [ -f kz8-small/shadowsocksr-libev/src/server/check.c ]; then
+  sed -i 's/^static void alarm_func()$/static void alarm_func(int sig)/' kz8-small/shadowsocksr-libev/src/server/check.c
+fi
 # honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
 rm -rf kz8-small/honk kz8-small/luci-app-honk
 clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
@@ -79,15 +83,16 @@ clone https://github.com/Openwrt-Passwall/openwrt-passwall2.git luci-app-passwal
 clone https://github.com/fw876/helloworld.git luci-app-ssr-plus -b dev
 # helloworld 自带的 simple-obfs 使用旧 PKG_MIRROR_HASH 且本地覆盖官方包会导致下载失败，删除后使用保留的官方 feed 版本
 rm -rf luci-app-ssr-plus/simple-obfs
-# 修复 mihomo / xray-core 硬编码 staging_dir/host/bin/upx：feeds 里的 upx host 包实际安装到 staging_dir/hostpkg/bin/upx
+# 修复 mihomo / xray-core 的 upx 路径：仅 feed 版 upx（ImmortalWrt）装到 hostpkg/bin；LEDE 核心 upx（package/lean/upx）本就装到 host/bin，保持默认不改
 for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile; do
-  if [ -f "$mf" ]; then
+  if [ -f "$mf" ] && [ ! -f ../lean/upx/Makefile ]; then
     sed -i 's|STAGING_DIR_HOST)/bin/upx|STAGING_DIR_HOSTPKG)/bin/upx|g' "$mf"
     grep 'STAGING_DIR_HOST.*bin/upx' "$mf" || true
   fi
 done
 
-# mosdns
+# mosdns（用 find -exec 替代 grep 管道，避免 0 匹配时 pipefail 误杀脚本）
+find . -type f -name Makefile -path '*mosdns*' -exec rm -f {} +
 clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
@@ -102,7 +107,7 @@ clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 # sed -n '33p' smartdns/package/openwrt/Makefile
 
 # 网络测速
-# clone https://github.com/muink/luci-app-netspeedtest.git luci-app-netspeedtest -b master
+clone https://github.com/muink/luci-app-netspeedtest.git luci-app-netspeedtest -b master
 # clone https://github.com/sirpdboy/netspeedtest.git luci-app-netspeedtest -b main
 
 # openclash
@@ -126,8 +131,9 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 popd > /dev/null
 
 echo "==> 替换 adguardhome 与清理官方 feed mosdns"
-rm -rf feeds/packages/net/mosdns
-rm -rf package/small/kz8-small/luci-app-adguardhome
+# 一次删净所有 adguardhome 相关 Makefile（原两行 find|grep 中前一行已删掉文件，导致后一行 grep 0 匹配触发 pipefail exit 1）
+find . -type f -name Makefile -path '*adguardhome*' -exec rm -f {} +
+# 目标目录若已存在（仅剩空壳），先移除再 mv，避免被 mv 进子目录变成 luci-app-adguardhome/luci-app-adguardhome
 rm -rf package/small/luci-app-adguardhome
 clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
 mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
