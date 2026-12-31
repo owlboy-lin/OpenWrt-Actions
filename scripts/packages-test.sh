@@ -107,7 +107,7 @@ clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 # sed -n '33p' smartdns/package/openwrt/Makefile
 
 # 网络测速
-# clone https://github.com/muink/luci-app-netspeedtest.git luci-app-netspeedtest -b master
+clone https://github.com/muink/luci-app-netspeedtest.git luci-app-netspeedtest -b master
 # clone https://github.com/sirpdboy/netspeedtest.git luci-app-netspeedtest -b main
 
 # openclash
