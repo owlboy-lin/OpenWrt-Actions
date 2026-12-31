@@ -91,8 +91,8 @@ for mf in luci-app-ssr-plus/mihomo/Makefile luci-app-ssr-plus/xray-core/Makefile
   fi
 done
 
-# mosdns
-find ./ | grep Makefile | grep mosdns | xargs rm -f
+# mosdns（用 find -exec 替代 grep 管道，避免 0 匹配时 pipefail 误杀脚本）
+find . -type f -name Makefile -path '*mosdns*' -exec rm -f {} +
 clone https://github.com/sbwml/luci-app-mosdns.git luci-app-mosdns -b v5
 
 # adguardhome
@@ -131,8 +131,10 @@ clone https://github.com/gSpotx2f/luci-app-temp-status.git luci-app-temp-status 
 popd > /dev/null
 
 echo "==> 替换 adguardhome 与清理官方 feed mosdns"
-find ./ | grep Makefile | grep adguardhome | xargs rm -f
-find ./ | grep Makefile | grep luci-app-adguardhome | xargs rm -f
+# 一次删净所有 adguardhome 相关 Makefile（原两行 find|grep 中前一行已删掉文件，导致后一行 grep 0 匹配触发 pipefail exit 1）
+find . -type f -name Makefile -path '*adguardhome*' -exec rm -f {} +
+# 目标目录若已存在（仅剩空壳），先移除再 mv，避免被 mv 进子目录变成 luci-app-adguardhome/luci-app-adguardhome
+rm -rf package/small/luci-app-adguardhome
 clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
 mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
 rm -rf package/MedyMa-app
