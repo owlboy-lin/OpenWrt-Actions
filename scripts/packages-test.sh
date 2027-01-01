@@ -51,6 +51,12 @@ fi
 if [ -f kz8-small/shadowsocksr-libev/src/server/check.c ]; then
   sed -i 's/^static void alarm_func()$/static void alarm_func(int sig)/' kz8-small/shadowsocksr-libev/src/server/check.c
 fi
+# 修复 speedtest-web：git 源码 tar.zst 哈希随压缩环境变化导致校验失败（设 PKG_MIRROR_HASH:=skip）；
+# 以及重复编译时 upx 对已压缩二进制报 AlreadyPackedException 中断（追加 || true）
+if [ -f kz8-small/speedtest-web/Makefile ]; then
+  sed -i 's|^PKG_MIRROR_HASH:=.*|PKG_MIRROR_HASH:=skip|' kz8-small/speedtest-web/Makefile
+  sed -i '/upx --lzma --best .*speedtest/ s/$/ || true/' kz8-small/speedtest-web/Makefile
+fi
 # honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
 rm -rf kz8-small/honk kz8-small/luci-app-honk
 clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
