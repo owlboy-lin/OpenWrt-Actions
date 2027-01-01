@@ -14,7 +14,8 @@ clone() {
 
 echo "==> 删除 feeds 中被覆盖的插件"
 rm -rf feeds/packages/net/{mosdns,lucky}
-rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls,smartdns}
+# 保留官方 feed 的 smartdns（已适配核心 tools/rust 与 $(INCLUDE_DIR)/rust-package.mk），不用 kz8-small 写死旧路径的版本
+rm -rf feeds/packages/net/{xray-core,v2ray-geodata,sing-box,chinadns-ng,dns2socks,hysteria,ipt2socks,microsocks,naiveproxy,shadowsocks-rust,shadowsocksr-libev,tcping,v2ray-plugin,xray-plugin,geoview,shadow-tls}
 rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-homeproxy,luci-app-timecontrol}
 rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
 rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
@@ -57,6 +58,8 @@ if [ -f kz8-small/speedtest-web/Makefile ]; then
   sed -i 's|^PKG_MIRROR_HASH:=.*|PKG_MIRROR_HASH:=skip|' kz8-small/speedtest-web/Makefile
   sed -i '/upx --lzma --best .*speedtest/ s/$/ || true/' kz8-small/speedtest-web/Makefile
 fi
+# kz8-small 的 smartdns 硬编码旧的 feeds/packages/lang/rust/rust-package.mk（ImmortalWrt master 已移至 $(INCLUDE_DIR)/rust-package.mk），改用官方 feed smartdns
+rm -rf kz8-small/smartdns kz8-small/luci-app-smartdns
 # honk 直接从作者完整仓库 openwrt-honk 获取（small-package 同步漏了 update.sh）；先移除 kz8-small 同名包避免重复定义
 rm -rf kz8-small/honk kz8-small/luci-app-honk
 clone https://github.com/kenzok8/openwrt-honk.git openwrt-honk-tmp -b main
@@ -144,6 +147,18 @@ rm -rf package/small/luci-app-adguardhome
 clone https://github.com/MedyMa/luci-app.git package/MedyMa-app
 mv package/MedyMa-app/Luci-app/luci-app-adguardhome package/small/luci-app-adguardhome
 rm -rf package/MedyMa-app
+
+# muink 版 luci-app-netspeedtest 依赖 +librespeed-go；LEDE 等 feed 缺该包时从 ImmortalWrt 官方 packages 仓库补齐，避免 apk 报 no such package
+if [ ! -f feeds/packages/net/librespeed-go/Makefile ] && [ ! -f package/small/librespeed-go/Makefile ]; then
+  echo "==> feed 缺少 librespeed-go，从 ImmortalWrt packages 引入以匹配 luci-app-netspeedtest 依赖"
+  mkdir -p package/small/librespeed-go/files
+  lsg_base="https://raw.githubusercontent.com/immortalwrt/packages/master/net/librespeed-go"
+  curl -fsSL --retry 3 "$lsg_base/Makefile" -o package/small/librespeed-go/Makefile
+  curl -fsSL --retry 3 "$lsg_base/files/librespeed-go.config" -o package/small/librespeed-go/files/librespeed-go.config
+  curl -fsSL --retry 3 "$lsg_base/files/librespeed-go.init" -o package/small/librespeed-go/files/librespeed-go.init
+  # 原包位于 feeds/packages/net/librespeed-go 下用 ../../lang/golang 相对路径，放进 package/small 后需改为绝对变量路径
+  sed -i 's|\.\./\.\./lang/golang/golang-package\.mk|$(TOPDIR)/feeds/packages/lang/golang/golang-package.mk|' package/small/librespeed-go/Makefile
+fi
 
 echo "==> 清理悬空软链（feeds 目录已删除、又没有补回来的那些包）"
 if [ -d package/feeds ]; then
