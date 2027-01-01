@@ -41,11 +41,9 @@ env:
   REPO_BRANCH: master
   Firmware_Name: BLLW-LEDE
   PLATFORM_FILE: configs/My-Target-X86.txt
-  CONFIG_FILE: configs/Packages-LEDE.txt
+  CONFIG_FILE: configs/Packages-test.txt
+  PACKAGES_SH: scripts/packages-test.sh
   SETTINGS_SH: scripts/BLLW-init-settings.sh
-  PACKAGES_SH: scripts/packages-LEDE.sh
-  CLASH_CORE_SH: scripts/preset-clash-core-amd64.sh
-  VLMCSD_SH: scripts/vlmcsd.sh
   UPLOAD_BIN_DIR: false
   UPLOAD_FIRMWARE: true
   UPLOAD_BUILDINFO: true
@@ -155,11 +153,9 @@ jobs:
         [ -d files ] && mv files openwrt/files || echo "files not found"
         [ -f $PLATFORM_FILE ] && cat $PLATFORM_FILE >> openwrt/.config
         [ -f $CONFIG_FILE ] && cat $CONFIG_FILE >> openwrt/.config
-        chmod +x $VLMCSD_SH && $VLMCSD_SH
         cd openwrt
         chmod +x $GITHUB_WORKSPACE/$SETTINGS_SH && $GITHUB_WORKSPACE/$SETTINGS_SH
         chmod +x $GITHUB_WORKSPACE/$PACKAGES_SH && $GITHUB_WORKSPACE/$PACKAGES_SH
-        chmod +x $GITHUB_WORKSPACE/$CLASH_CORE_SH && $GITHUB_WORKSPACE/$CLASH_CORE_SH
 
     - name: 下载文件
       run: |
