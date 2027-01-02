@@ -109,7 +109,7 @@ jobs:
 
       - name: 发布 Release（可选）
         if: github.event_name == 'workflow_dispatch'
-        uses: softprops/action-gh-release@v3.0.5
+        uses: softprops/action-gh-release@v3
         with:
           name: BPI-R4 ${{ github.event.inputs.RELEASE_TYPE }} ${{ github.sha }}
           files: ./firmware/*
