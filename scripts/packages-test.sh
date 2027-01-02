@@ -20,12 +20,12 @@ rm -rf feeds/luci/applications/{luci-app-passwall,luci-app-passwall2,luci-app-ho
 rm -rf feeds/luci/applications/{luci-app-lucky,luci-app-smartdns,luci-app-mosdns,luci-app-adguardhome}
 rm -rf feeds/luci/applications/{luci-app-nikki,luci-app-momo,luci-app-daed}
 
-# 仅官方多版本 golang 结构含 GO_DEFAULT_VERSION 时切换到 1.27；LEDE 等单版本 golang（已原生 1.27）直接跳过
-if [ -f feeds/packages/lang/golang/golang-values.mk ] && grep -q '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk; then
+# 仅多版本 golang 结构且确实存在 golang1.27 子包时才切默认版本到 1.27，避免 25.12 固定源只有 golang1.26 时出现空壳依赖（go: command not found）
+if [ -f feeds/packages/lang/golang/golang-values.mk ] && grep -q '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk && [ -f feeds/packages/lang/golang/golang1.27/Makefile ]; then
   sed -i 's/^GO_DEFAULT_VERSION:=.*/GO_DEFAULT_VERSION:=1.27/' feeds/packages/lang/golang/golang-values.mk
   grep '^GO_DEFAULT_VERSION:=' feeds/packages/lang/golang/golang-values.mk || true
 else
-  echo "当前源无 GO_DEFAULT_VERSION 配置（单版本 golang 或已是高版本），跳过 Go 默认版本修改"
+  echo "当前源无 GO_DEFAULT_VERSION 配置或缺少 golang1.27 子包（如 v25.12 默认 golang1.26），保持源原生默认 Go 版本"
 fi
 rm -rf feeds/smpackage/{base-files,dnsmasq,firewall*,fullconenat,libnftnl,nftables,ppp,opkg,ucl,upx,vsftpd*,miniupnpd-iptables,wireless-regdb}
 
